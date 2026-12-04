@@ -1,11 +1,21 @@
 # Backend Induztek
 
+## Proyecto
+
+| Dato | Detalle |
+|---|---|
+| Nombre | Induztek Protocolos – backend de microservicios (DSY1105, Evaluación Final Transversal) |
+| Integrantes | [COMPLETAR: nombre y apellido integrante 1] · [COMPLETAR: nombre y apellido integrante 2] |
+| Evidencia de trabajo colaborativo | `git shortlog -sne --all` (commits por persona) y tablero Trello: [COMPLETAR: enlace] |
+| Funcionalidades | Registro, login con JWT, recuperación de contraseña por correo, perfil y administración de usuarios; roles; catálogo de equipos e instrumentos; visitas, protocolos, pruebas, actas y fotos de evidencia; documentación Swagger |
+| Endpoints | Propios: ver Swagger UI (`/swagger-ui.html`) y la tabla de códigos de este README. Externos: ninguno en el backend (la API pública se consume desde la app móvil) |
+
 ## Repositorios
 
 - Aplicación Android (Kotlin): [Eliassss123/Kotlin](https://github.com/Eliassss123/Kotlin/tree/kotlin)
 - Backend de microservicios: [Benjamin-Negrete/Kotlin-Microservicios](https://github.com/Benjamin-Negrete/Kotlin-Microservicios)
 
-Backend Java 21 / Spring Boot 3.5 con servicios independientes, Eureka, un API Gateway, MySQL y Swagger UI centralizada.
+Backend Java 21 / Spring Boot 3.5 con servicios independientes, Eureka Server, un API Gateway que enruta por nombre de servicio, MySQL y Swagger UI centralizada.
 
 ## Servicios
 
@@ -17,7 +27,15 @@ Backend Java 21 / Spring Boot 3.5 con servicios independientes, Eureka, un API G
 - `service-registry`: registro Eureka.
 - `api-gateway`: única entrada HTTP para Android y túneles.
 
-Cada servicio dueño de datos usa su propio esquema MySQL. La app móvil no se conecta a MySQL. Las llamadas internas usan `WebClient` con descubrimiento por Eureka; no se usa `RestTemplate`.
+Cada servicio dueño de datos usa su propio esquema MySQL. La app móvil no se conecta a MySQL.
+
+### Eureka y API Gateway
+
+- Todos los servicios (identity, roles, catalog, operations, notifications y el gateway) se **registran en Eureka** (`service-registry`, puerto 8761). El panel está en `http://localhost:8761`.
+- El **API Gateway** descubre los servicios en Eureka: sus rutas apuntan a `lb://identity-service`, `lb://roles-service`, `lb://catalog-service`, `lb://operations-service` y `lb://notifications-service` (balanceo del lado del cliente). No hay URLs fijas de microservicios en el gateway.
+- Las llamadas internas entre servicios (identity → roles / notifications, operations → catalog) usan `WebClient` por el DNS de la red de Docker (`services.*.url`); no se usa `RestTemplate`.
+- Solo el puerto **8080** (gateway) se publica y es el que se expone con el túnel; el resto queda dentro de la red de Docker. Las rutas `/internal/**` responden 404 desde afuera.
+- Para ver el registro: abrir `http://localhost:8761` y comprobar que aparecen las 6 aplicaciones (`API-GATEWAY`, `IDENTITY-SERVICE`, `ROLES-SERVICE`, `CATALOG-SERVICE`, `OPERATIONS-SERVICE`, `NOTIFICATIONS-SERVICE`). Tras levantar todo, esperar unos segundos a que el gateway descargue el registro (se actualiza cada 5 s).
 
 ## Ejecución local
 
@@ -27,6 +45,18 @@ Cada servicio dueño de datos usa su propio esquema MySQL. La app móvil no se c
 4. Swagger: `http://localhost:8080/swagger-ui.html`.
 
 Para Laragon/XAMPP, crear las bases `induztek_identity`, `induztek_roles`, `induztek_catalog` e `induztek_operations`, dar permisos al usuario configurado y establecer `IDENTITY_DATABASE_URL`, `ROLES_DATABASE_URL`, `CATALOG_DATABASE_URL` and `OPERATIONS_DATABASE_URL` en `.env`. Desde contenedores Windows, usa `host.docker.internal` como host de MySQL; no uses `localhost`.
+
+## Pruebas unitarias y cobertura
+
+Desde esta carpeta (requiere JDK 21 y Maven):
+
+```bash
+mvn verify
+```
+
+Cada módulo deja su reporte JaCoCo en `<módulo>/target/site/jacoco/index.html` y, al final, `mvn verify` avisa (sin detener el build) si algún módulo queda bajo el 80 % de cobertura de líneas. Los `*Application` (solo `main`) se excluyen de la medida. Para un solo módulo: `mvn -pl identity-service -am verify`.
+
+Hay pruebas en identity, operations, catalog, notifications y roles, además de api-gateway (rutas `lb://` y bloqueo de `/internal/**`) y service-registry (arranque de Eureka).
 
 ## Documentación de la API y códigos de error
 

@@ -18,8 +18,13 @@ spring:
       mail.smtp.writetimeout: ${SMTP_WRITE_TIMEOUT_MS:10000}
 eureka:
   client:
+    registry-fetch-interval-seconds: 5
     service-url:
       defaultZone: ${EUREKA_URL:http://service-registry:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
 notifications:
   sender: ${SMTP_FROM:${SMTP_USER:}}
 management:

@@ -7,6 +7,10 @@ eureka:
   client:
     register-with-eureka: false
     fetch-registry: false
+  server:
+    # Entorno de laboratorio de un solo nodo: se retiran rapido las instancias caidas.
+    enable-self-preservation: false
+    eviction-interval-timer-in-ms: 5000
 management:
   endpoints:
     web:
