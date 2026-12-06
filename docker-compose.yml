@@ -9,6 +9,9 @@ x-eureka: &eureka
 services:
   mysql:
     image: mysql:8.4
+    # Sin esto MySQL no vuelve a levantarse cuando se reinicia Docker Desktop o el PC,
+    # y todos los servicios con base de datos quedan fallando en bucle (el gateway responde 503).
+    restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in backend/.env}
       MYSQL_DATABASE: induztek_identity

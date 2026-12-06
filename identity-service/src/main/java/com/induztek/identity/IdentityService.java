@@ -1,5 +1,6 @@
 package com.induztek.identity;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
@@ -266,51 +267,98 @@ public class IdentityService {
         };
     }
 
+    @Schema(description = "Datos para crear una cuenta nueva.")
     public record RegisterRequest(
+            @Schema(description = "Correo de la cuenta; se guarda en minúsculas.", example = "tecnico.nuevo@induztek.cl")
             @jakarta.validation.constraints.Email @jakarta.validation.constraints.NotBlank String email,
+            @Schema(description = "Contraseña de 10 a 72 caracteres.", example = "Clave-Segura-2026")
             @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(min = 10, max = 72) String password,
+            @Schema(description = "Nombre completo (máx. 120 caracteres).", example = "Pedro Morales")
             @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 120) String name,
+            @Schema(description = "Empresa del usuario; obligatoria en la práctica para cuentas CLIENT.", example = "Planta Lampa")
             @jakarta.validation.constraints.Size(max = 120) String company,
+            @Schema(description = "Rol solicitado. Si se omite se usa CLIENT; si no existe, FIELD_TECHNICIAN. ADMIN no se puede pedir (403).", example = "FIELD_TECHNICIAN")
             @jakarta.validation.constraints.Size(max = 50) String roleCode,
+            @Schema(description = "Debe ser true: aceptación de los términos de uso.", example = "true")
             @jakarta.validation.constraints.AssertTrue boolean termsAccepted) {
     }
 
+    @Schema(description = "Credenciales de inicio de sesión.")
     public record LoginRequest(
+            @Schema(description = "Correo de la cuenta.", example = "tecnico@induztek.cl")
             @jakarta.validation.constraints.Email @jakarta.validation.constraints.NotBlank String email,
+            @Schema(description = "Contraseña.", example = "Clave-Segura-2026")
             @jakarta.validation.constraints.NotBlank String password) {
     }
 
+    @Schema(description = "Cambio de contraseña con el código recibido por correo.")
     public record ResetPasswordRequest(
+            @Schema(description = "Correo de la cuenta.", example = "tecnico@induztek.cl")
             @jakarta.validation.constraints.Email @jakarta.validation.constraints.NotBlank String email,
+            @Schema(description = "Código de 6 dígitos enviado por correo.", example = "482913")
             @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Pattern(regexp = "\\d{6}") String code,
+            @Schema(description = "Contraseña nueva de 10 a 72 caracteres.", example = "Nueva-Clave-2026")
             @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(min = 10, max = 72) String newPassword) {
     }
 
+    @Schema(description = "Verificación del código de recuperación antes de pedir la contraseña nueva.")
     public record VerifyResetCodeRequest(
+            @Schema(description = "Correo de la cuenta.", example = "tecnico@induztek.cl")
             @jakarta.validation.constraints.Email @jakarta.validation.constraints.NotBlank String email,
+            @Schema(description = "Código de 6 dígitos enviado por correo.", example = "482913")
             @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Pattern(regexp = "\\d{6}") String code) {
     }
 
-    public record RecoveryRequest(@jakarta.validation.constraints.Email @jakarta.validation.constraints.NotBlank String email) {
+    @Schema(description = "Solicitud de código de recuperación de contraseña.")
+    public record RecoveryRequest(
+            @Schema(description = "Correo de la cuenta.", example = "tecnico@induztek.cl")
+            @jakarta.validation.constraints.Email @jakarta.validation.constraints.NotBlank String email) {
     }
 
+    @Schema(description = "Cambios al perfil propio. Los campos que no se envían (null) no se modifican.")
     public record ProfileUpdateRequest(
+            @Schema(description = "Nombre completo (máx. 120 caracteres).", example = "Carlos Técnico Terreno")
             @jakarta.validation.constraints.Size(max = 120) String name,
+            @Schema(description = "Correo nuevo; debe no estar usado por otra cuenta.", example = "carlos.tecnico@induztek.cl")
             @jakarta.validation.constraints.Email String email,
+            @Schema(description = "Empresa; un texto vacío la borra.", example = "Induztek Ingeniería SpA")
             @jakarta.validation.constraints.Size(max = 120) String company,
+            @Schema(description = "URL de la foto de perfil (la que devuelve POST /api/imagenes).", example = "http://10.0.2.2:8080/api/imagenes/0f06ef70-4cef-43fe-a124-b10cdd70c250.jpg")
             @jakarta.validation.constraints.Size(max = 2048) String fotoPerfil,
+            @Schema(description = "Alias de fotoPerfil; se usa si fotoPerfil no se envía.", example = "http://10.0.2.2:8080/api/imagenes/0f06ef70-4cef-43fe-a124-b10cdd70c250.jpg")
             @jakarta.validation.constraints.Size(max = 2048) String photoUrl,
+            @Schema(description = "Biografía corta (máx. 500 caracteres).", example = "Técnico de pruebas eléctricas con 8 años en terreno.")
             @jakarta.validation.constraints.Size(max = 500) String biography) {
     }
 
+    @Schema(description = "Sesión iniciada: token JWT y datos básicos del usuario.")
     public record LoginResponse(
-            String id, String token, String usuario, String email, String perfilCodigo,
-            String empresaCliente, String roleCode, boolean activo, String fotoPerfil, String photoUrl) {
+            @Schema(description = "Identificador (UUID) de la cuenta.", example = "3f1c2a9e-8b7d-4c6e-9a1f-2b3c4d5e6f70") String id,
+            @Schema(description = "Token JWT para el encabezado Authorization: Bearer <token>.", example = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIzZjFjIn0.firma") String token,
+            @Schema(description = "Nombre del usuario.", example = "Carlos Técnico Terreno") String usuario,
+            @Schema(description = "Correo de la cuenta.", example = "tecnico@induztek.cl") String email,
+            @Schema(description = "Código de perfil de la app: P-01 técnico, P-02 ingeniero, P-03 admin, P-04 cliente.", example = "P-01") String perfilCodigo,
+            @Schema(description = "Empresa del usuario (solo cuentas CLIENT).", example = "Planta Lampa") String empresaCliente,
+            @Schema(description = "Rol del usuario.", example = "FIELD_TECHNICIAN") String roleCode,
+            @Schema(description = "Si la cuenta está aprobada.", example = "true") boolean activo,
+            @Schema(description = "URL de la foto de perfil, o null.", example = "http://10.0.2.2:8080/api/imagenes/0f06ef70-4cef-43fe-a124-b10cdd70c250.jpg") String fotoPerfil,
+            @Schema(description = "Mismo valor que fotoPerfil (alias).", example = "http://10.0.2.2:8080/api/imagenes/0f06ef70-4cef-43fe-a124-b10cdd70c250.jpg") String photoUrl) {
     }
 
+    @Schema(description = "Cuenta de usuario.")
     public record UserResponse(
-            String id, String email, String name, String roleCode, String perfilCodigo, String company,
-            boolean termsAccepted, Instant termsAcceptedAt, boolean active, String fotoPerfil, String photoUrl, String biography) {
+            @Schema(description = "Identificador (UUID) de la cuenta.", example = "3f1c2a9e-8b7d-4c6e-9a1f-2b3c4d5e6f70") String id,
+            @Schema(description = "Correo de la cuenta.", example = "tecnico@induztek.cl") String email,
+            @Schema(description = "Nombre completo.", example = "Carlos Técnico Terreno") String name,
+            @Schema(description = "Rol del usuario.", example = "FIELD_TECHNICIAN") String roleCode,
+            @Schema(description = "Código de perfil de la app: P-01 técnico, P-02 ingeniero, P-03 admin, P-04 cliente.", example = "P-01") String perfilCodigo,
+            @Schema(description = "Empresa del usuario, o null.", example = "Planta Lampa") String company,
+            @Schema(description = "Si aceptó los términos de uso.", example = "true") boolean termsAccepted,
+            @Schema(description = "Cuándo aceptó los términos (ISO-8601).", example = "2026-11-20T12:00:00Z") Instant termsAcceptedAt,
+            @Schema(description = "Si la cuenta está aprobada y puede iniciar sesión.", example = "true") boolean active,
+            @Schema(description = "URL de la foto de perfil, o null.", example = "http://10.0.2.2:8080/api/imagenes/0f06ef70-4cef-43fe-a124-b10cdd70c250.jpg") String fotoPerfil,
+            @Schema(description = "Mismo valor que fotoPerfil (alias).", example = "http://10.0.2.2:8080/api/imagenes/0f06ef70-4cef-43fe-a124-b10cdd70c250.jpg") String photoUrl,
+            @Schema(description = "Biografía corta, o null.", example = "Técnico de pruebas eléctricas con 8 años en terreno.") String biography) {
         static UserResponse from(UserEntity user) {
             String pic = user.getFotoPerfil() != null ? user.getFotoPerfil() : user.getPhotoUrl();
             return new UserResponse(user.getId(), user.getEmail(), user.getName(), user.getRoleCode(),

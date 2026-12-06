@@ -1,6 +1,7 @@
 package com.induztek.identity;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
@@ -58,7 +59,7 @@ public class ImageController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Imagen guardada.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ImageController.ImageResponse.class))),
-            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate."),
+            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate.", content = @Content),
             @ApiResponse(responseCode = "400", description = "El archivo está vacío o falta la parte file del formulario.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = @ExampleObject(name = "BAD_REQUEST", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 400, \"error\": \"Bad Request\", \"code\": \"BAD_REQUEST\", \"message\": \"Image file is empty\", \"path\": \"/api/imagenes\", \"details\": []}"))),
             @ApiResponse(responseCode = "413", description = "La imagen supera el máximo de 10 MB.",
@@ -120,7 +121,7 @@ public class ImageController {
             @ApiResponse(responseCode = "500", description = "Error inesperado del servidor. El cuerpo nunca incluye trazas ni detalles internos; el detalle queda solo en el log.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = @ExampleObject(name = "INTERNAL_ERROR", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 500, \"error\": \"Internal Server Error\", \"code\": \"INTERNAL_ERROR\", \"message\": \"Unexpected server error\", \"path\": \"/api/imagenes/x\", \"details\": []}")))})
     @GetMapping("/{filename}")
-    public ResponseEntity<Resource> get(@PathVariable String filename) {
+    public ResponseEntity<Resource> get(@Parameter(description = "Nombre del archivo que devolvió la subida: UUID más extensión .jpg o .png.", example = "0f06ef70-4cef-43fe-a124-b10cdd70c250.jpg") @PathVariable String filename) {
         if (!filename.matches("[a-fA-F0-9-]{36}\\.(jpg|png)")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid image name");
         }
@@ -136,6 +137,9 @@ public class ImageController {
                 .body(new FileSystemResource(file));
     }
 
-    public record ImageResponse(String filename, String url) {
+    @Schema(description = "Imagen guardada.")
+    public record ImageResponse(
+            @Schema(description = "Nombre generado del archivo: UUID más .jpg o .png.", example = "0f06ef70-4cef-43fe-a124-b10cdd70c250.jpg") String filename,
+            @Schema(description = "URL pública para mostrar la imagen; se guarda en el perfil o en el protocolo.", example = "http://10.0.2.2:8080/api/imagenes/0f06ef70-4cef-43fe-a124-b10cdd70c250.jpg") String url) {
     }
 }

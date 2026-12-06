@@ -1,6 +1,7 @@
 package com.induztek.operations;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
@@ -64,7 +65,7 @@ public class OperationsController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Lista de visitas.",
                         content = @Content(mediaType = "application/json", array = @ArraySchema(schema = @Schema(implementation = OperationsController.VisitResponse.class)))),
-            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate."),
+            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate.", content = @Content),
             @ApiResponse(responseCode = "500", description = "Error inesperado del servidor. El cuerpo nunca incluye trazas ni detalles internos; el detalle queda solo en el log.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = @ExampleObject(name = "INTERNAL_ERROR", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 500, \"error\": \"Internal Server Error\", \"code\": \"INTERNAL_ERROR\", \"message\": \"Unexpected server error\", \"path\": \"/api/visitas\", \"details\": []}")))})
     @GetMapping("/api/visitas")
@@ -82,13 +83,13 @@ public class OperationsController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Visita encontrada.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = OperationsController.VisitResponse.class))),
-            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate."),
+            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate.", content = @Content),
             @ApiResponse(responseCode = "404", description = "No existe la visita (o es de otra empresa y quien consulta es CLIENT).",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = @ExampleObject(name = "NOT_FOUND", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 404, \"error\": \"Not Found\", \"code\": \"NOT_FOUND\", \"message\": \"Visit not found\", \"path\": \"/api/visitas/V-001\", \"details\": []}"))),
             @ApiResponse(responseCode = "500", description = "Error inesperado del servidor. El cuerpo nunca incluye trazas ni detalles internos; el detalle queda solo en el log.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = @ExampleObject(name = "INTERNAL_ERROR", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 500, \"error\": \"Internal Server Error\", \"code\": \"INTERNAL_ERROR\", \"message\": \"Unexpected server error\", \"path\": \"/api/visitas/V-001\", \"details\": []}")))})
     @GetMapping("/api/visitas/{id}")
-    public VisitResponse getVisit(@PathVariable String id, @AuthenticationPrincipal Jwt jwt) {
+    public VisitResponse getVisit(@Parameter(description = "Identificador de la visita.", example = "V-001") @PathVariable String id, @AuthenticationPrincipal Jwt jwt) {
         VisitEntity visit = visits.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Visit not found"));
         ensureVisitAccess(visit, jwt);
@@ -102,7 +103,7 @@ public class OperationsController {
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Visita creada.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = OperationsController.VisitResponse.class))),
-            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate."),
+            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate.", content = @Content),
             @ApiResponse(responseCode = "400", description = "Puede ocurrir por varios motivos: (1) Datos inválidos: campo obligatorio vacío, formato incorrecto o fuera de rango. El arreglo details indica qué campo falló. (2) Cuerpo JSON mal formado o ilegible (por ejemplo, una coma sobrante o un tipo de dato equivocado).",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = {@ExampleObject(name = "VALIDATION_ERROR", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 400, \"error\": \"Bad Request\", \"code\": \"VALIDATION_ERROR\", \"message\": \"Request validation failed\", \"path\": \"/api/visitas\", \"details\": [{\"field\": \"ordenTrabajo\", \"message\": \"must not be blank\"}]}"), @ExampleObject(name = "MALFORMED_REQUEST", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 400, \"error\": \"Bad Request\", \"code\": \"MALFORMED_REQUEST\", \"message\": \"Malformed or unreadable request body\", \"path\": \"/api/visitas\", \"details\": []}")})),
             @ApiResponse(responseCode = "403", description = "Solo ADMIN o FIELD_TECHNICIAN.",
@@ -126,7 +127,7 @@ public class OperationsController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Visita cerrada.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = OperationsController.VisitResponse.class))),
-            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate."),
+            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate.", content = @Content),
             @ApiResponse(responseCode = "403", description = "Solo ADMIN, FIELD_TECHNICIAN o TEST_ENGINEER.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = @ExampleObject(name = "FORBIDDEN", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 403, \"error\": \"Forbidden\", \"code\": \"FORBIDDEN\", \"message\": \"You do not have permission to perform this action\", \"path\": \"/api/visitas/V-001/cerrar\", \"details\": []}"))),
             @ApiResponse(responseCode = "404", description = "No existe la visita.",
@@ -135,7 +136,7 @@ public class OperationsController {
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = @ExampleObject(name = "INTERNAL_ERROR", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 500, \"error\": \"Internal Server Error\", \"code\": \"INTERNAL_ERROR\", \"message\": \"Unexpected server error\", \"path\": \"/api/visitas/V-001/cerrar\", \"details\": []}")))})
     @PatchMapping("/api/visitas/{id}/cerrar")
     @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_FIELD_TECHNICIAN','ROLE_TEST_ENGINEER')")
-    public VisitResponse closeVisit(@PathVariable String id) {
+    public VisitResponse closeVisit(@Parameter(description = "Identificador de la visita.", example = "V-001") @PathVariable String id) {
         VisitEntity visit = visits.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Visit not found"));
         visit.close();
@@ -149,13 +150,13 @@ public class OperationsController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Lista de protocolos.",
                         content = @Content(mediaType = "application/json", array = @ArraySchema(schema = @Schema(implementation = OperationsController.ProtocolResponse.class)))),
-            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate."),
+            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate.", content = @Content),
             @ApiResponse(responseCode = "500", description = "Error inesperado del servidor. El cuerpo nunca incluye trazas ni detalles internos; el detalle queda solo en el log.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = @ExampleObject(name = "INTERNAL_ERROR", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 500, \"error\": \"Internal Server Error\", \"code\": \"INTERNAL_ERROR\", \"message\": \"Unexpected server error\", \"path\": \"/api/protocolos\", \"details\": []}")))})
     @GetMapping("/api/protocolos")
     public List<ProtocolResponse> listProtocols(
-            @RequestParam(required = false) String visitaId,
-            @RequestParam(required = false) String equipoCodigo,
+            @Parameter(description = "Devuelve solo los protocolos de esta visita.", example = "V-001") @RequestParam(required = false) String visitaId,
+            @Parameter(description = "Devuelve solo los protocolos de este equipo.", example = "TR-500KVA-01") @RequestParam(required = false) String equipoCodigo,
             @AuthenticationPrincipal Jwt jwt) {
         List<ProtocolEntity> result;
         if (isClient(jwt)) {
@@ -183,13 +184,13 @@ public class OperationsController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Protocolo encontrado.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = OperationsController.ProtocolResponse.class))),
-            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate."),
+            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate.", content = @Content),
             @ApiResponse(responseCode = "404", description = "No existe el protocolo (o es de otra empresa y quien consulta es CLIENT).",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = @ExampleObject(name = "NOT_FOUND", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 404, \"error\": \"Not Found\", \"code\": \"NOT_FOUND\", \"message\": \"Protocol not found\", \"path\": \"/api/protocolos/P-001\", \"details\": []}"))),
             @ApiResponse(responseCode = "500", description = "Error inesperado del servidor. El cuerpo nunca incluye trazas ni detalles internos; el detalle queda solo en el log.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = @ExampleObject(name = "INTERNAL_ERROR", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 500, \"error\": \"Internal Server Error\", \"code\": \"INTERNAL_ERROR\", \"message\": \"Unexpected server error\", \"path\": \"/api/protocolos/P-001\", \"details\": []}")))})
     @GetMapping("/api/protocolos/{id}")
-    public ProtocolResponse getProtocol(@PathVariable String id, @AuthenticationPrincipal Jwt jwt) {
+    public ProtocolResponse getProtocol(@Parameter(description = "Identificador del protocolo.", example = "P-001") @PathVariable String id, @AuthenticationPrincipal Jwt jwt) {
         ProtocolEntity protocol = protocols.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Protocol not found"));
         ensureProtocolAccess(protocol, jwt);
@@ -203,7 +204,7 @@ public class OperationsController {
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Protocolo creado.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = OperationsController.ProtocolResponse.class))),
-            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate."),
+            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate.", content = @Content),
             @ApiResponse(responseCode = "400", description = "Puede ocurrir por varios motivos: (1) Datos inválidos: campo obligatorio vacío, formato incorrecto o fuera de rango. El arreglo details indica qué campo falló. (2) Cuerpo JSON mal formado o ilegible (por ejemplo, una coma sobrante o un tipo de dato equivocado).",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = {@ExampleObject(name = "VALIDATION_ERROR", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 400, \"error\": \"Bad Request\", \"code\": \"VALIDATION_ERROR\", \"message\": \"Request validation failed\", \"path\": \"/api/protocolos\", \"details\": [{\"field\": \"equipoCodigo\", \"message\": \"must not be blank\"}]}"), @ExampleObject(name = "MALFORMED_REQUEST", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 400, \"error\": \"Bad Request\", \"code\": \"MALFORMED_REQUEST\", \"message\": \"Malformed or unreadable request body\", \"path\": \"/api/protocolos\", \"details\": []}")})),
             @ApiResponse(responseCode = "403", description = "Solo ADMIN, FIELD_TECHNICIAN o TEST_ENGINEER.",
@@ -250,7 +251,7 @@ public class OperationsController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Protocolo formalizado.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = OperationsController.ProtocolResponse.class))),
-            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate."),
+            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate.", content = @Content),
             @ApiResponse(responseCode = "400", description = "Puede ocurrir por varios motivos: (1) Datos inválidos: campo obligatorio vacío, formato incorrecto o fuera de rango. El arreglo details indica qué campo falló. (2) Cuerpo JSON mal formado o ilegible (por ejemplo, una coma sobrante o un tipo de dato equivocado).",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = {@ExampleObject(name = "VALIDATION_ERROR", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 400, \"error\": \"Bad Request\", \"code\": \"VALIDATION_ERROR\", \"message\": \"Request validation failed\", \"path\": \"/api/protocolos/P-002/formalizar\", \"details\": [{\"field\": \"usuario\", \"message\": \"must not be blank\"}]}"), @ExampleObject(name = "MALFORMED_REQUEST", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 400, \"error\": \"Bad Request\", \"code\": \"MALFORMED_REQUEST\", \"message\": \"Malformed or unreadable request body\", \"path\": \"/api/protocolos/P-002/formalizar\", \"details\": []}")})),
             @ApiResponse(responseCode = "403", description = "Solo ADMIN o TEST_ENGINEER.",
@@ -263,7 +264,7 @@ public class OperationsController {
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = @ExampleObject(name = "INTERNAL_ERROR", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 500, \"error\": \"Internal Server Error\", \"code\": \"INTERNAL_ERROR\", \"message\": \"Unexpected server error\", \"path\": \"/api/protocolos/P-002/formalizar\", \"details\": []}")))})
     @PostMapping("/api/protocolos/{id}/formalizar")
     @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_TEST_ENGINEER')")
-    public ProtocolResponse formalizeProtocol(@PathVariable String id, @Valid @RequestBody FormalizeRequest request) {
+    public ProtocolResponse formalizeProtocol(@Parameter(description = "Identificador del protocolo.", example = "P-001") @PathVariable String id, @Valid @RequestBody FormalizeRequest request) {
         ProtocolEntity protocol = protocols.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Protocol not found"));
         if ("FORMALIZADO".equals(protocol.getEstado())) {
@@ -280,14 +281,14 @@ public class OperationsController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Lista de pruebas.",
                         content = @Content(mediaType = "application/json", array = @ArraySchema(schema = @Schema(implementation = OperationsController.TestResponse.class)))),
-            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate."),
+            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate.", content = @Content),
             @ApiResponse(responseCode = "500", description = "Error inesperado del servidor. El cuerpo nunca incluye trazas ni detalles internos; el detalle queda solo en el log.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = @ExampleObject(name = "INTERNAL_ERROR", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 500, \"error\": \"Internal Server Error\", \"code\": \"INTERNAL_ERROR\", \"message\": \"Unexpected server error\", \"path\": \"/api/pruebas\", \"details\": []}")))})
     @GetMapping({"/api/equipos/{codigo}/pruebas", "/api/pruebas"})
     public List<TestResponse> listTests(
-            @PathVariable(required = false) String codigo,
-            @RequestParam(required = false) String protocoloId,
-            @RequestParam(required = false) String equipoCodigo,
+            @Parameter(description = "Código del equipo; solo se usa en la ruta /api/equipos/{codigo}/pruebas.", example = "TR-500KVA-01") @PathVariable(required = false) String codigo,
+            @Parameter(description = "Devuelve solo las pruebas de este protocolo. Si se envía, tiene prioridad sobre el equipo.", example = "P-001") @RequestParam(required = false) String protocoloId,
+            @Parameter(description = "Devuelve solo las pruebas de este equipo (equivale a usar la ruta /api/equipos/{codigo}/pruebas).", example = "TR-500KVA-01") @RequestParam(required = false) String equipoCodigo,
             @AuthenticationPrincipal Jwt jwt) {
         String code = codigo != null ? codigo : equipoCodigo;
         List<TestEntity> result = protocoloId != null
@@ -306,13 +307,13 @@ public class OperationsController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Prueba encontrada.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = OperationsController.TestResponse.class))),
-            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate."),
+            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate.", content = @Content),
             @ApiResponse(responseCode = "404", description = "No existe la prueba (o es de otra empresa y quien consulta es CLIENT).",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = @ExampleObject(name = "NOT_FOUND", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 404, \"error\": \"Not Found\", \"code\": \"NOT_FOUND\", \"message\": \"Test not found\", \"path\": \"/api/pruebas/T-001\", \"details\": []}"))),
             @ApiResponse(responseCode = "500", description = "Error inesperado del servidor. El cuerpo nunca incluye trazas ni detalles internos; el detalle queda solo en el log.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = @ExampleObject(name = "INTERNAL_ERROR", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 500, \"error\": \"Internal Server Error\", \"code\": \"INTERNAL_ERROR\", \"message\": \"Unexpected server error\", \"path\": \"/api/pruebas/T-001\", \"details\": []}")))})
     @GetMapping("/api/pruebas/{id}")
-    public TestResponse getTest(@PathVariable String id, @AuthenticationPrincipal Jwt jwt) {
+    public TestResponse getTest(@Parameter(description = "Identificador de la prueba.", example = "PRUEBA-001") @PathVariable String id, @AuthenticationPrincipal Jwt jwt) {
         TestEntity test = tests.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Test not found"));
         if (isClient(jwt) && !canAccessProtocol(test.getProtocoloId(), jwt)) {
@@ -328,7 +329,7 @@ public class OperationsController {
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Prueba creada.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = OperationsController.TestResponse.class))),
-            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate."),
+            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate.", content = @Content),
             @ApiResponse(responseCode = "400", description = "Puede ocurrir por varios motivos: (1) Datos inválidos: campo obligatorio vacío, formato incorrecto o fuera de rango. El arreglo details indica qué campo falló. (2) Cuerpo JSON mal formado o ilegible (por ejemplo, una coma sobrante o un tipo de dato equivocado).",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = {@ExampleObject(name = "VALIDATION_ERROR", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 400, \"error\": \"Bad Request\", \"code\": \"VALIDATION_ERROR\", \"message\": \"Request validation failed\", \"path\": \"/api/pruebas\", \"details\": [{\"field\": \"equipoCodigo\", \"message\": \"must not be blank\"}]}"), @ExampleObject(name = "MALFORMED_REQUEST", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 400, \"error\": \"Bad Request\", \"code\": \"MALFORMED_REQUEST\", \"message\": \"Malformed or unreadable request body\", \"path\": \"/api/pruebas\", \"details\": []}")})),
             @ApiResponse(responseCode = "403", description = "Solo ADMIN, FIELD_TECHNICIAN o TEST_ENGINEER.",
@@ -361,12 +362,12 @@ public class OperationsController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Lista de actas.",
                         content = @Content(mediaType = "application/json", array = @ArraySchema(schema = @Schema(implementation = OperationsController.ActaResponse.class)))),
-            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate."),
+            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate.", content = @Content),
             @ApiResponse(responseCode = "500", description = "Error inesperado del servidor. El cuerpo nunca incluye trazas ni detalles internos; el detalle queda solo en el log.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = @ExampleObject(name = "INTERNAL_ERROR", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 500, \"error\": \"Internal Server Error\", \"code\": \"INTERNAL_ERROR\", \"message\": \"Unexpected server error\", \"path\": \"/api/actas\", \"details\": []}")))})
     @GetMapping("/api/actas")
     public List<ActaResponse> listActs(
-            @RequestParam(required = false) String visitaId,
+            @Parameter(description = "Devuelve solo las actas de esta visita.", example = "V-001") @RequestParam(required = false) String visitaId,
             @AuthenticationPrincipal Jwt jwt) {
         if (visitaId != null) {
             List<ActaEntity> result = actas.findByVisitaId(visitaId);
@@ -388,13 +389,13 @@ public class OperationsController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Acta encontrada.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = OperationsController.ActaResponse.class))),
-            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate."),
+            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate.", content = @Content),
             @ApiResponse(responseCode = "404", description = "No existe el acta (o es de otra empresa y quien consulta es CLIENT).",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = @ExampleObject(name = "NOT_FOUND", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 404, \"error\": \"Not Found\", \"code\": \"NOT_FOUND\", \"message\": \"Act not found\", \"path\": \"/api/actas/ACTA-001\", \"details\": []}"))),
             @ApiResponse(responseCode = "500", description = "Error inesperado del servidor. El cuerpo nunca incluye trazas ni detalles internos; el detalle queda solo en el log.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = @ExampleObject(name = "INTERNAL_ERROR", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 500, \"error\": \"Internal Server Error\", \"code\": \"INTERNAL_ERROR\", \"message\": \"Unexpected server error\", \"path\": \"/api/actas/ACTA-001\", \"details\": []}")))})
     @GetMapping("/api/actas/{id}")
-    public ActaResponse getAct(@PathVariable String id, @AuthenticationPrincipal Jwt jwt) {
+    public ActaResponse getAct(@Parameter(description = "Identificador del acta.", example = "ACTA-001") @PathVariable String id, @AuthenticationPrincipal Jwt jwt) {
         ActaEntity act = actas.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Act not found"));
         if (isClient(jwt) && !sameCompany(act.getCliente(), jwt)) {
@@ -410,7 +411,7 @@ public class OperationsController {
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Acta creada.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = OperationsController.ActaResponse.class))),
-            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate."),
+            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate.", content = @Content),
             @ApiResponse(responseCode = "400", description = "Puede ocurrir por varios motivos: (1) Datos inválidos: campo obligatorio vacío, formato incorrecto o fuera de rango. El arreglo details indica qué campo falló. (2) Cuerpo JSON mal formado o ilegible (por ejemplo, una coma sobrante o un tipo de dato equivocado).",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = {@ExampleObject(name = "VALIDATION_ERROR", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 400, \"error\": \"Bad Request\", \"code\": \"VALIDATION_ERROR\", \"message\": \"Request validation failed\", \"path\": \"/api/actas\", \"details\": [{\"field\": \"visitaId\", \"message\": \"must not be blank\"}]}"), @ExampleObject(name = "MALFORMED_REQUEST", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 400, \"error\": \"Bad Request\", \"code\": \"MALFORMED_REQUEST\", \"message\": \"Malformed or unreadable request body\", \"path\": \"/api/actas\", \"details\": []}")})),
             @ApiResponse(responseCode = "403", description = "Solo ADMIN, FIELD_TECHNICIAN o TEST_ENGINEER.",
@@ -517,16 +518,37 @@ public class OperationsController {
         }
     }
 
+    @Schema(description = "Datos de una visita técnica nueva.")
     public record VisitRequest(
-            String id, @NotBlank String ordenTrabajo, String fecha, String horaInicio,
-            String cliente, String instalacion, String modalidad, String ingenieroACargo,
-            String tecnicos, String temperaturaAmbiente, String humedad, String syncStatus) {
+            @Schema(description = "Identificador de la visita; si se omite se genera un UUID.", example = "V-005") String id,
+            @Schema(description = "Orden de trabajo asociada.", example = "OT-2024-005") @NotBlank String ordenTrabajo,
+            @Schema(description = "Fecha de la visita (AAAA-MM-DD).", example = "2026-12-01") String fecha,
+            @Schema(description = "Hora de inicio (HH:mm).", example = "08:30") String horaInicio,
+            @Schema(description = "Empresa cliente visitada.", example = "Planta Lampa") String cliente,
+            @Schema(description = "Instalación o subestación visitada.", example = "Subestación Principal Norte") String instalacion,
+            @Schema(description = "Modalidad de la visita, por ejemplo PRESENCIAL.", example = "PRESENCIAL") String modalidad,
+            @Schema(description = "Ingeniero responsable de la visita.", example = "Carlos Técnico Terreno") String ingenieroACargo,
+            @Schema(description = "Técnicos asistentes, como texto JSON con una lista de nombres.", example = "[\"Carlos Técnico Terreno\",\"Pedro Morales\"]") String tecnicos,
+            @Schema(description = "Temperatura ambiente medida.", example = "22 °C") String temperaturaAmbiente,
+            @Schema(description = "Humedad relativa medida.", example = "45%") String humedad,
+            @Schema(description = "Estado de sincronización de la app: PENDIENTE (por defecto), ENVIADO o ERROR.", example = "ENVIADO") String syncStatus) {
     }
 
+    @Schema(description = "Visita técnica a una instalación del cliente.")
     public record VisitResponse(
-            String id, String ordenTrabajo, String fecha, String horaInicio, String cliente,
-            String instalacion, String modalidad, String ingenieroACargo, String tecnicos,
-            String temperaturaAmbiente, String humedad, boolean cerrada, String syncStatus) {
+            @Schema(description = "Identificador de la visita.", example = "V-001") String id,
+            @Schema(description = "Orden de trabajo asociada.", example = "OT-2024-001") String ordenTrabajo,
+            @Schema(description = "Fecha de la visita (AAAA-MM-DD).", example = "2026-11-20") String fecha,
+            @Schema(description = "Hora de inicio (HH:mm).", example = "08:30") String horaInicio,
+            @Schema(description = "Empresa cliente visitada.", example = "Planta Lampa") String cliente,
+            @Schema(description = "Instalación o subestación visitada.", example = "Subestación Principal Norte") String instalacion,
+            @Schema(description = "Modalidad de la visita, por ejemplo PRESENCIAL.", example = "PRESENCIAL") String modalidad,
+            @Schema(description = "Ingeniero responsable de la visita.", example = "Carlos Técnico Terreno") String ingenieroACargo,
+            @Schema(description = "Técnicos asistentes, como texto JSON con una lista de nombres.", example = "[\"Carlos Técnico Terreno\",\"Pedro Morales\"]") String tecnicos,
+            @Schema(description = "Temperatura ambiente medida.", example = "22 °C") String temperaturaAmbiente,
+            @Schema(description = "Humedad relativa medida.", example = "45%") String humedad,
+            @Schema(description = "true cuando la visita ya se cerró.", example = "false") boolean cerrada,
+            @Schema(description = "Estado de sincronización: PENDIENTE, ENVIADO o ERROR.", example = "ENVIADO") String syncStatus) {
         static VisitResponse from(VisitEntity entity) {
             return new VisitResponse(entity.getId(), entity.getOrdenTrabajo(), entity.getFecha(), entity.getHoraInicio(),
                     entity.getCliente(), entity.getInstalacion(), entity.getModalidad(), entity.getIngenieroACargo(),
@@ -535,60 +557,153 @@ public class OperationsController {
         }
     }
 
-    public record Measurement(String campo, String valorNumerico, String unidad) {
+    @Schema(description = "Medición registrada en terreno.")
+    public record Measurement(
+            @Schema(description = "Qué se midió.", example = "R1min") String campo,
+            @Schema(description = "Valor medido, como texto.", example = "2500") String valorNumerico,
+            @Schema(description = "Unidad del valor.", example = "MΩ") String unidad) {
     }
 
+    @Schema(description = "Datos de un protocolo de pruebas nuevo. Se crea siempre como REGISTRADO_TERRENO: "
+            + "estado, formalizadoPor y fechaFormalizacion se ignoran y solo los fija POST /api/protocolos/{id}/formalizar.")
     public record ProtocolRequest(
-            String id, @NotBlank String codigoProtocolo, @NotBlank String visitaId,
-            String ordenTrabajo, @NotBlank String equipoCodigo, String tipoEquipo, String fechaHora,
-            String estado, String resultadoGlobal, String tecnico, String tecnicoCreador,
-            String descripcionMantenimiento, String instrumento, boolean calibracionVigente,
-            String temperaturaAmbiente, String humedad, boolean actaEntregadaCliente,
-            String formalizadoPor, String fechaFormalizacion, String syncStatus, String observaciones,
-            List<Map<String, Object>> pruebas, List<Measurement> mediciones, List<String> fotos) {
+            @Schema(description = "Identificador del protocolo; si se omite se genera un UUID.", example = "P-007") String id,
+            @Schema(description = "Código único del protocolo.", example = "PROT-2024-007") @NotBlank String codigoProtocolo,
+            @Schema(description = "Visita a la que pertenece; debe existir.", example = "V-001") @NotBlank String visitaId,
+            @Schema(description = "Orden de trabajo asociada.", example = "OT-2024-001") String ordenTrabajo,
+            @Schema(description = "Código del equipo probado; debe existir en catalog-service.", example = "TR-500KVA-01") @NotBlank String equipoCodigo,
+            @Schema(description = "Tipo de equipo probado.", example = "Transformador de Poder") String tipoEquipo,
+            @Schema(description = "Fecha y hora del protocolo (AAAA-MM-DD HH:mm).", example = "2026-11-20 09:15") String fechaHora,
+            @Schema(description = "Se ignora al crear.", example = "REGISTRADO_TERRENO") String estado,
+            @Schema(description = "Resultado global, por ejemplo CONFORME u OBSERVADO.", example = "CONFORME") String resultadoGlobal,
+            @Schema(description = "Técnico que ejecutó las pruebas.", example = "Carlos Técnico Terreno") String tecnico,
+            @Schema(description = "Usuario que creó el protocolo.", example = "Carlos Técnico Terreno") String tecnicoCreador,
+            @Schema(description = "Trabajo de mantenimiento realizado.", example = "Pruebas de aislamiento y relación de transformación.") String descripcionMantenimiento,
+            @Schema(description = "Instrumento usado.", example = "Megóhmetro 5kV Megger MIT515") String instrumento,
+            @Schema(description = "Si la calibración del instrumento estaba vigente.", example = "true") boolean calibracionVigente,
+            @Schema(description = "Temperatura ambiente medida.", example = "22 °C") String temperaturaAmbiente,
+            @Schema(description = "Humedad relativa medida.", example = "45%") String humedad,
+            @Schema(description = "Si ya se entregó el acta al cliente.", example = "false") boolean actaEntregadaCliente,
+            @Schema(description = "Se ignora al crear.") String formalizadoPor,
+            @Schema(description = "Se ignora al crear.") String fechaFormalizacion,
+            @Schema(description = "Estado de sincronización de la app: PENDIENTE (por defecto), ENVIADO o ERROR.", example = "ENVIADO") String syncStatus,
+            @Schema(description = "Observaciones y conclusiones.", example = "Resistencia de aislamiento > 2000 MΩ. Equipo en condición operativa.") String observaciones,
+            @Schema(description = "Resumen libre de las pruebas del protocolo; cada elemento es un objeto JSON.") List<Map<String, Object>> pruebas,
+            @Schema(description = "Mediciones registradas.") List<Measurement> mediciones,
+            @Schema(description = "URLs de las fotos de evidencia (las que devuelve POST /api/protocolos/imagenes).") List<String> fotos) {
     }
 
+    @Schema(description = "Protocolo de pruebas de un equipo dentro de una visita.")
     public record ProtocolResponse(
-            String id, String codigoProtocolo, String visitaId, String ordenTrabajo,
-            String equipoCodigo, String tipoEquipo, String fechaHora, String estado, String resultadoGlobal,
-            String tecnico, String tecnicoCreador, String descripcionMantenimiento, String instrumento,
-            boolean calibracionVigente, String temperaturaAmbiente, String humedad,
-            boolean actaEntregadaCliente, String formalizadoPor, String fechaFormalizacion,
-            String syncStatus, String observaciones, List<Map<String, Object>> pruebas,
-            List<Map<String, Object>> mediciones, List<String> fotos) {
+            @Schema(description = "Identificador del protocolo.", example = "P-001") String id,
+            @Schema(description = "Código único del protocolo.", example = "PROT-2024-001") String codigoProtocolo,
+            @Schema(description = "Visita a la que pertenece.", example = "V-001") String visitaId,
+            @Schema(description = "Orden de trabajo asociada.", example = "OT-2024-001") String ordenTrabajo,
+            @Schema(description = "Código del equipo probado.", example = "TR-500KVA-01") String equipoCodigo,
+            @Schema(description = "Tipo de equipo probado.", example = "Transformador de Poder") String tipoEquipo,
+            @Schema(description = "Fecha y hora del protocolo (AAAA-MM-DD HH:mm).", example = "2026-11-20 09:15") String fechaHora,
+            @Schema(description = "REGISTRADO_TERRENO o FORMALIZADO.", example = "FORMALIZADO") String estado,
+            @Schema(description = "Resultado global, por ejemplo CONFORME u OBSERVADO.", example = "CONFORME") String resultadoGlobal,
+            @Schema(description = "Técnico que ejecutó las pruebas.", example = "Carlos Técnico Terreno") String tecnico,
+            @Schema(description = "Usuario que creó el protocolo.", example = "Carlos Técnico Terreno") String tecnicoCreador,
+            @Schema(description = "Trabajo de mantenimiento realizado.", example = "Pruebas de aislamiento y relación de transformación.") String descripcionMantenimiento,
+            @Schema(description = "Instrumento usado.", example = "Megóhmetro 5kV Megger MIT515") String instrumento,
+            @Schema(description = "Si la calibración del instrumento estaba vigente.", example = "true") boolean calibracionVigente,
+            @Schema(description = "Temperatura ambiente medida.", example = "22 °C") String temperaturaAmbiente,
+            @Schema(description = "Humedad relativa medida.", example = "45%") String humedad,
+            @Schema(description = "Si ya se entregó el acta al cliente.", example = "true") boolean actaEntregadaCliente,
+            @Schema(description = "Quién formalizó el protocolo; null mientras no esté formalizado.", example = "Administrador Induztek") String formalizadoPor,
+            @Schema(description = "Cuándo se formalizó (AAAA-MM-DD HH:mm); null mientras no esté formalizado.", example = "2026-11-20 14:00") String fechaFormalizacion,
+            @Schema(description = "Estado de sincronización: PENDIENTE, ENVIADO o ERROR.", example = "ENVIADO") String syncStatus,
+            @Schema(description = "Observaciones y conclusiones.", example = "Resistencia de aislamiento > 2000 MΩ. Equipo en condición operativa.") String observaciones,
+            @Schema(description = "Resumen libre de las pruebas del protocolo, tal como se guardó.") List<Map<String, Object>> pruebas,
+            @Schema(description = "Mediciones registradas (campo, valorNumerico, unidad).") List<Map<String, Object>> mediciones,
+            @Schema(description = "URLs de las fotos de evidencia.") List<String> fotos) {
     }
 
+    @Schema(description = "Datos de una prueba eléctrica nueva.")
     public record TestRequest(
-            String id, String protocoloId, String ordenTrabajo, @NotBlank String equipoCodigo,
-            String tipoPrueba, String ubicacion, String fechaHora, String estadoPrueba,
-            String motivoNoRealizada, String resultado, String instrumentoId, String instrumento,
-            String instrumentoSerie, String instrumentoCalibracion, boolean calibracionVigente,
-            String temperaturaAmbiente, String humedad, List<Measurement> mediciones,
-            String observaciones, Double variacionHistoricaPorcentaje, boolean superaVariacion25) {
+            @Schema(description = "Identificador de la prueba; si se omite se genera un UUID.", example = "PRUEBA-005") String id,
+            @Schema(description = "Protocolo al que pertenece; opcional, pero si se envía debe existir.", example = "P-001") String protocoloId,
+            @Schema(description = "Orden de trabajo asociada.", example = "OT-2024-001") String ordenTrabajo,
+            @Schema(description = "Código del equipo probado; debe existir en catalog-service.", example = "TR-500KVA-01") @NotBlank String equipoCodigo,
+            @Schema(description = "Tipo de prueba.", example = "Medición de Resistencia de Aislamiento") String tipoPrueba,
+            @Schema(description = "Dónde se hizo la prueba.", example = "Subestación Principal Norte") String ubicacion,
+            @Schema(description = "Fecha y hora de la prueba (AAAA-MM-DD HH:mm).", example = "2026-11-20 09:30") String fechaHora,
+            @Schema(description = "Estado de ejecución de la prueba, por ejemplo REALIZADA.", example = "REALIZADA") String estadoPrueba,
+            @Schema(description = "Motivo si la prueba no se realizó; si no, null.", example = "Equipo energizado, sin ventana de corte") String motivoNoRealizada,
+            @Schema(description = "Resultado de la prueba, por ejemplo CONFORME u OBSERVADO.", example = "CONFORME") String resultado,
+            @Schema(description = "Identificador del instrumento usado.", example = "INS-MEG-01") String instrumentoId,
+            @Schema(description = "Nombre del instrumento usado.", example = "Megóhmetro 5kV Megger MIT515") String instrumento,
+            @Schema(description = "Número de serie del instrumento.", example = "SN-MEG-8810") String instrumentoSerie,
+            @Schema(description = "Vencimiento de la calibración del instrumento (AAAA-MM-DD).", example = "2026-12-31") String instrumentoCalibracion,
+            @Schema(description = "Si la calibración estaba vigente al hacer la prueba.", example = "true") boolean calibracionVigente,
+            @Schema(description = "Temperatura ambiente medida.", example = "22 °C") String temperaturaAmbiente,
+            @Schema(description = "Humedad relativa medida.", example = "45%") String humedad,
+            @Schema(description = "Mediciones de la prueba.") List<Measurement> mediciones,
+            @Schema(description = "Observaciones.", example = "R1min = 2500 MΩ, DAR = 1.45, PI = 2.1.") String observaciones,
+            @Schema(description = "Variación porcentual respecto de la prueba anterior del mismo equipo.", example = "2.5") Double variacionHistoricaPorcentaje,
+            @Schema(description = "true si la variación histórica supera el 25 %.", example = "false") boolean superaVariacion25) {
     }
 
+    @Schema(description = "Prueba eléctrica realizada a un equipo.")
     public record TestResponse(
-            String id, String protocoloId, String ordenTrabajo, String equipoCodigo, String tipoPrueba,
-            String ubicacion, String fechaHora, String estadoPrueba, String motivoNoRealizada,
-            String resultado, String instrumentoId, String instrumento, String instrumentoSerie,
-            String instrumentoCalibracion, boolean calibracionVigente, String temperaturaAmbiente,
-            String humedad, List<Map<String, Object>> mediciones, String observaciones,
-            Double variacionHistoricaPorcentaje, boolean superaVariacion25) {
+            @Schema(description = "Identificador de la prueba.", example = "PRUEBA-001") String id,
+            @Schema(description = "Protocolo al que pertenece, o null.", example = "P-001") String protocoloId,
+            @Schema(description = "Orden de trabajo asociada.", example = "OT-2024-001") String ordenTrabajo,
+            @Schema(description = "Código del equipo probado.", example = "TR-500KVA-01") String equipoCodigo,
+            @Schema(description = "Tipo de prueba.", example = "Medición de Resistencia de Aislamiento") String tipoPrueba,
+            @Schema(description = "Dónde se hizo la prueba.", example = "Subestación Principal Norte") String ubicacion,
+            @Schema(description = "Fecha y hora de la prueba (AAAA-MM-DD HH:mm).", example = "2026-11-20 09:30") String fechaHora,
+            @Schema(description = "Estado de ejecución de la prueba, por ejemplo REALIZADA.", example = "REALIZADA") String estadoPrueba,
+            @Schema(description = "Motivo si la prueba no se realizó; si no, null.") String motivoNoRealizada,
+            @Schema(description = "Resultado de la prueba, por ejemplo CONFORME u OBSERVADO.", example = "CONFORME") String resultado,
+            @Schema(description = "Identificador del instrumento usado.", example = "INS-MEG-01") String instrumentoId,
+            @Schema(description = "Nombre del instrumento usado.", example = "Megóhmetro 5kV Megger MIT515") String instrumento,
+            @Schema(description = "Número de serie del instrumento.", example = "SN-MEG-8810") String instrumentoSerie,
+            @Schema(description = "Vencimiento de la calibración del instrumento (AAAA-MM-DD).", example = "2026-12-31") String instrumentoCalibracion,
+            @Schema(description = "Si la calibración estaba vigente al hacer la prueba.", example = "true") boolean calibracionVigente,
+            @Schema(description = "Temperatura ambiente medida.", example = "22 °C") String temperaturaAmbiente,
+            @Schema(description = "Humedad relativa medida.", example = "45%") String humedad,
+            @Schema(description = "Mediciones de la prueba (campo, valorNumerico, unidad).") List<Map<String, Object>> mediciones,
+            @Schema(description = "Observaciones.", example = "R1min = 2500 MΩ, DAR = 1.45, PI = 2.1.") String observaciones,
+            @Schema(description = "Variación porcentual respecto de la prueba anterior del mismo equipo.", example = "2.5") Double variacionHistoricaPorcentaje,
+            @Schema(description = "true si la variación histórica supera el 25 %.", example = "false") boolean superaVariacion25) {
     }
 
-    public record FormalizeRequest(@NotBlank String usuario) {
+    @Schema(description = "Formalización de un protocolo.")
+    public record FormalizeRequest(
+            @Schema(description = "Nombre de quien formaliza; queda registrado en el protocolo.", example = "Administrador Induztek") @NotBlank String usuario) {
     }
 
+    @Schema(description = "Datos del acta de entrega al cliente. Solo puede haber una por visita.")
     public record ActaRequest(
-            String id, @NotBlank String visitaId, String ordenTrabajo, String cliente, String instalacion,
-            String fechaEmision, String tecnicoEntrega, String recibidoPor, boolean marcaPendienteFormalizacion,
-            String resumenProtocolos, String syncStatus) {
+            @Schema(description = "Identificador del acta; si se omite se genera un UUID.", example = "ACTA-004") String id,
+            @Schema(description = "Visita a la que pertenece; debe existir.", example = "V-004") @NotBlank String visitaId,
+            @Schema(description = "Orden de trabajo asociada.", example = "OT-2024-004") String ordenTrabajo,
+            @Schema(description = "Empresa cliente que recibe el acta.", example = "Minera Los Pelambres") String cliente,
+            @Schema(description = "Instalación visitada.", example = "Subestación Cordillera") String instalacion,
+            @Schema(description = "Fecha de emisión (AAAA-MM-DD).", example = "2026-11-23") String fechaEmision,
+            @Schema(description = "Técnico que entrega el acta.", example = "Carlos Técnico Terreno") String tecnicoEntrega,
+            @Schema(description = "Persona del cliente que recibe el acta.", example = "Jefe de Mantenimiento Pelambres") String recibidoPor,
+            @Schema(description = "true si algún protocolo incluido aún no está formalizado.", example = "true") boolean marcaPendienteFormalizacion,
+            @Schema(description = "Resumen de los protocolos entregados.", example = "Protocolo de relé REL-51-04 (Conforme).") String resumenProtocolos,
+            @Schema(description = "Estado de sincronización de la app: PENDIENTE (por defecto), ENVIADO o ERROR.", example = "ENVIADO") String syncStatus) {
     }
 
+    @Schema(description = "Acta de entrega de protocolos al cliente.")
     public record ActaResponse(
-            String id, String visitaId, String ordenTrabajo, String cliente, String instalacion, String fechaEmision,
-            String tecnicoEntrega, String recibidoPor, boolean marcaPendienteFormalizacion,
-            String resumenProtocolos, String syncStatus) {
+            @Schema(description = "Identificador del acta.", example = "ACTA-001") String id,
+            @Schema(description = "Visita a la que pertenece.", example = "V-001") String visitaId,
+            @Schema(description = "Orden de trabajo asociada.", example = "OT-2024-001") String ordenTrabajo,
+            @Schema(description = "Empresa cliente que recibió el acta.", example = "Planta Lampa") String cliente,
+            @Schema(description = "Instalación visitada.", example = "Subestación Principal Norte") String instalacion,
+            @Schema(description = "Fecha de emisión (AAAA-MM-DD).", example = "2026-11-20") String fechaEmision,
+            @Schema(description = "Técnico que entregó el acta.", example = "Carlos Técnico Terreno") String tecnicoEntrega,
+            @Schema(description = "Persona del cliente que recibió el acta.", example = "Encargado Planta Lampa") String recibidoPor,
+            @Schema(description = "true si algún protocolo incluido aún no estaba formalizado.", example = "false") boolean marcaPendienteFormalizacion,
+            @Schema(description = "Resumen de los protocolos entregados.", example = "Protocolos de mantenimiento preventivo TR-500KVA-01 y GEN-300KVA-01.") String resumenProtocolos,
+            @Schema(description = "Estado de sincronización: PENDIENTE, ENVIADO o ERROR.", example = "ENVIADO") String syncStatus) {
         static ActaResponse from(ActaEntity entity) {
             return new ActaResponse(entity.getId(), entity.getVisitaId(), entity.getOrdenTrabajo(), entity.getCliente(),
                     entity.getInstalacion(), entity.getFechaEmision(), entity.getTecnicoEntrega(),

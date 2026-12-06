@@ -44,10 +44,12 @@ public class NotificationController {
             description = "Solo para llamadas entre servicios (lo usa identity-service). No tiene autenticación: es seguro únicamente mientras el puerto del servicio no se publique fuera de la red de Docker.")
     @ApiResponses({
             @ApiResponse(responseCode = "202", description = "Correo enviado al servidor SMTP."),
-            @ApiResponse(responseCode = "400", description = "Correo con formato inválido o código vacío. Este servicio no usa el manejador global, así que el cuerpo es el formato por defecto de Spring Boot.",
-                        content = @Content(mediaType = "application/json", examples = @ExampleObject(name = "BAD_REQUEST", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 400, \"error\": \"Bad Request\", \"code\": \"BAD_REQUEST\", \"message\": \"Validation failed\", \"path\": \"/internal/notificaciones/recuperacion\", \"details\": []}"))),
-            @ApiResponse(responseCode = "502", description = "El SMTP rechazó la autenticación o falló el envío.",
-                        content = @Content(mediaType = "application/json", examples = @ExampleObject(name = "BAD_GATEWAY", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 502, \"error\": \"Bad Gateway\", \"code\": \"BAD_GATEWAY\", \"message\": \"Email delivery failed\", \"path\": \"/internal/notificaciones/recuperacion\", \"details\": []}")))})
+            @ApiResponse(responseCode = "400", description = "Correo con formato inválido o código vacío. Este servicio no usa el manejador global de errores, así que el cuerpo es el formato por defecto de Spring Boot (sin code, message ni details).",
+                        content = @Content(mediaType = "application/json", examples = @ExampleObject(name = "BAD_REQUEST", value = "{\"timestamp\": \"2026-11-23T21:30:00.000+00:00\", \"status\": 400, \"error\": \"Bad Request\", \"path\": \"/internal/notificaciones/recuperacion\"}"))),
+            @ApiResponse(responseCode = "502", description = "El SMTP rechazó la autenticación o falló el envío. Formato por defecto de Spring Boot.",
+                        content = @Content(mediaType = "application/json", examples = @ExampleObject(name = "BAD_GATEWAY", value = "{\"timestamp\": \"2026-11-23T21:30:00.000+00:00\", \"status\": 502, \"error\": \"Bad Gateway\", \"path\": \"/internal/notificaciones/recuperacion\"}"))),
+            @ApiResponse(responseCode = "500", description = "Error inesperado del servidor. Formato por defecto de Spring Boot: nunca incluye trazas ni detalles internos.",
+                        content = @Content(mediaType = "application/json", examples = @ExampleObject(name = "INTERNAL_ERROR", value = "{\"timestamp\": \"2026-11-23T21:30:00.000+00:00\", \"status\": 500, \"error\": \"Internal Server Error\", \"path\": \"/internal/notificaciones/recuperacion\"}")))})
     @PostMapping("/recuperacion")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public void sendRecoveryEmail(@Valid @RequestBody RecoveryRequest request) {
@@ -86,6 +88,9 @@ public class NotificationController {
         }
     }
 
-    public record RecoveryRequest(@Email @NotBlank String email, @NotBlank String code) {
+    @Schema(description = "Correo de recuperación que pide identity-service.")
+    public record RecoveryRequest(
+            @Schema(description = "Destinatario del correo.", example = "tecnico@induztek.cl") @Email @NotBlank String email,
+            @Schema(description = "Código de 6 dígitos que se incluye en el correo.", example = "482913") @NotBlank String code) {
     }
 }

@@ -1,6 +1,7 @@
 package com.induztek.identity;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
@@ -143,7 +144,7 @@ public class IdentityController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Datos de la cuenta.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = IdentityService.UserResponse.class))),
-            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate."),
+            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate.", content = @Content),
             @ApiResponse(responseCode = "404", description = "La cuenta del token ya no existe (por ejemplo, fue eliminada).",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = @ExampleObject(name = "NOT_FOUND", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 404, \"error\": \"Not Found\", \"code\": \"NOT_FOUND\", \"message\": \"Account not found\", \"path\": \"/api/usuarios/me\", \"details\": []}"))),
             @ApiResponse(responseCode = "500", description = "Error inesperado del servidor. El cuerpo nunca incluye trazas ni detalles internos; el detalle queda solo en el log.",
@@ -160,7 +161,7 @@ public class IdentityController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Perfil actualizado.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = IdentityService.UserResponse.class))),
-            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate."),
+            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate.", content = @Content),
             @ApiResponse(responseCode = "400", description = "Puede ocurrir por varios motivos: (1) Datos inválidos: campo obligatorio vacío, formato incorrecto o fuera de rango. El arreglo details indica qué campo falló. (2) Cuerpo JSON mal formado o ilegible (por ejemplo, una coma sobrante o un tipo de dato equivocado).",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = {@ExampleObject(name = "VALIDATION_ERROR", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 400, \"error\": \"Bad Request\", \"code\": \"VALIDATION_ERROR\", \"message\": \"Request validation failed\", \"path\": \"/api/usuarios/me/perfil\", \"details\": [{\"field\": \"name\", \"message\": \"size must be between 0 and 120\"}]}"), @ExampleObject(name = "MALFORMED_REQUEST", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 400, \"error\": \"Bad Request\", \"code\": \"MALFORMED_REQUEST\", \"message\": \"Malformed or unreadable request body\", \"path\": \"/api/usuarios/me/perfil\", \"details\": []}")})),
             @ApiResponse(responseCode = "404", description = "La cuenta del token ya no existe.",
@@ -182,7 +183,7 @@ public class IdentityController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Lista de cuentas.",
                         content = @Content(mediaType = "application/json", array = @ArraySchema(schema = @Schema(implementation = IdentityService.UserResponse.class)))),
-            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate."),
+            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate.", content = @Content),
             @ApiResponse(responseCode = "403", description = "Solo ADMIN.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = @ExampleObject(name = "FORBIDDEN", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 403, \"error\": \"Forbidden\", \"code\": \"FORBIDDEN\", \"message\": \"You do not have permission to perform this action\", \"path\": \"/api/usuarios\", \"details\": []}"))),
             @ApiResponse(responseCode = "500", description = "Error inesperado del servidor. El cuerpo nunca incluye trazas ni detalles internos; el detalle queda solo en el log.",
@@ -200,7 +201,7 @@ public class IdentityController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Estado actualizado.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = IdentityService.UserResponse.class))),
-            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate."),
+            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate.", content = @Content),
             @ApiResponse(responseCode = "400", description = "Puede ocurrir por varios motivos: (1) Datos inválidos: campo obligatorio vacío, formato incorrecto o fuera de rango. El arreglo details indica qué campo falló. (2) Cuerpo JSON mal formado o ilegible (por ejemplo, una coma sobrante o un tipo de dato equivocado).",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = {@ExampleObject(name = "VALIDATION_ERROR", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 400, \"error\": \"Bad Request\", \"code\": \"VALIDATION_ERROR\", \"message\": \"Request validation failed\", \"path\": \"/api/usuarios/3f2c1a9e/estado\", \"details\": [{\"field\": \"active\", \"message\": \"must not be null\"}]}"), @ExampleObject(name = "MALFORMED_REQUEST", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 400, \"error\": \"Bad Request\", \"code\": \"MALFORMED_REQUEST\", \"message\": \"Malformed or unreadable request body\", \"path\": \"/api/usuarios/3f2c1a9e/estado\", \"details\": []}")})),
             @ApiResponse(responseCode = "403", description = "Solo ADMIN.",
@@ -212,7 +213,7 @@ public class IdentityController {
     @PatchMapping("/api/usuarios/{id}/estado")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public IdentityService.UserResponse setUserState(
-            @PathVariable String id, @Valid @RequestBody ActiveRequest request) {
+            @Parameter(description = "Identificador (UUID) de la cuenta de usuario.", example = "3f1c2a9e-8b7d-4c6e-9a1f-2b3c4d5e6f70") @PathVariable String id, @Valid @RequestBody ActiveRequest request) {
         return identity.setActive(id, request.active());
     }
 
@@ -222,7 +223,7 @@ public class IdentityController {
     @SecurityRequirement(name = "bearerAuth")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Cuenta eliminada."),
-            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate."),
+            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate.", content = @Content),
             @ApiResponse(responseCode = "403", description = "Solo ADMIN.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = @ExampleObject(name = "FORBIDDEN", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 403, \"error\": \"Forbidden\", \"code\": \"FORBIDDEN\", \"message\": \"You do not have permission to perform this action\", \"path\": \"/api/usuarios/3f2c1a9e\", \"details\": []}"))),
             @ApiResponse(responseCode = "404", description = "No existe una cuenta con ese id.",
@@ -232,7 +233,7 @@ public class IdentityController {
     @DeleteMapping("/api/usuarios/{id}")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteUser(@PathVariable String id) {
+    public void deleteUser(@Parameter(description = "Identificador (UUID) de la cuenta de usuario.", example = "3f1c2a9e-8b7d-4c6e-9a1f-2b3c4d5e6f70") @PathVariable String id) {
         identity.deleteUser(id);
     }
 
@@ -243,7 +244,7 @@ public class IdentityController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Rol actualizado.",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = IdentityService.UserResponse.class))),
-            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate."),
+            @ApiResponse(responseCode = "401", description = "Token JWT ausente, inválido o vencido. Esta respuesta la genera Spring Security antes del controlador, por eso no trae cuerpo JSON: solo el encabezado WWW-Authenticate.", content = @Content),
             @ApiResponse(responseCode = "400", description = "Puede ocurrir por varios motivos: (1) Datos inválidos: campo obligatorio vacío, formato incorrecto o fuera de rango. El arreglo details indica qué campo falló. (2) Cuerpo JSON mal formado o ilegible (por ejemplo, una coma sobrante o un tipo de dato equivocado).",
                         content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class), examples = {@ExampleObject(name = "VALIDATION_ERROR", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 400, \"error\": \"Bad Request\", \"code\": \"VALIDATION_ERROR\", \"message\": \"Request validation failed\", \"path\": \"/api/usuarios/3f2c1a9e/rol\", \"details\": [{\"field\": \"roleCode\", \"message\": \"must not be blank\"}]}"), @ExampleObject(name = "MALFORMED_REQUEST", value = "{\"timestamp\": \"2026-11-23T21:30:00Z\", \"status\": 400, \"error\": \"Bad Request\", \"code\": \"MALFORMED_REQUEST\", \"message\": \"Malformed or unreadable request body\", \"path\": \"/api/usuarios/3f2c1a9e/rol\", \"details\": []}")})),
             @ApiResponse(responseCode = "403", description = "Solo ADMIN.",
@@ -257,16 +258,23 @@ public class IdentityController {
     @PatchMapping("/api/usuarios/{id}/rol")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public IdentityService.UserResponse setUserRole(
-            @PathVariable String id, @Valid @RequestBody RoleRequest request) {
+            @Parameter(description = "Identificador (UUID) de la cuenta de usuario.", example = "3f1c2a9e-8b7d-4c6e-9a1f-2b3c4d5e6f70") @PathVariable String id, @Valid @RequestBody RoleRequest request) {
         return identity.setRole(id, request.roleCode());
     }
 
-    public record ActiveRequest(@NotNull Boolean active) {
+    @Schema(description = "Aprueba o desactiva una cuenta.")
+    public record ActiveRequest(
+            @Schema(description = "true aprueba la cuenta (puede iniciar sesión); false la desactiva.", example = "true") @NotNull Boolean active) {
     }
 
-    public record RoleRequest(@jakarta.validation.constraints.NotBlank String roleCode) {
+    @Schema(description = "Cambio de rol de una cuenta.")
+    public record RoleRequest(
+            @Schema(description = "Código del rol nuevo; debe existir en roles-service.", example = "TEST_ENGINEER")
+            @jakarta.validation.constraints.NotBlank String roleCode) {
     }
 
-    public record Message(String message) {
+    @Schema(description = "Mensaje informativo.")
+    public record Message(
+            @Schema(description = "Texto del mensaje.", example = "Password updated.") String message) {
     }
 }

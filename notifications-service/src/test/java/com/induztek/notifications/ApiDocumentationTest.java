@@ -46,7 +46,8 @@ class ApiDocumentationTest {
                 for (ApiResponse response : responses.value()) {
                     assertTrue(codes.add(response.responseCode()), name + " repite el código " + response.responseCode());
                 }
-                                assertTrue(codes.stream().anyMatch(code -> code.startsWith("2")), name + " no documenta la respuesta exitosa");
+                assertTrue(codes.contains("500"), name + " no documenta el 500");
+                assertTrue(codes.stream().anyMatch(code -> code.startsWith("2")), name + " no documenta la respuesta exitosa");
             }
         }
         assertTrue(endpoints > 0);
